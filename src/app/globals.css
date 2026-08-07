@@ -1,26 +1,166 @@
-@import "tailwindcss";
+ @import "tailwindcss";
 
+/*
+ * GLOBAL COLORS
+ * ------------------------------------------------------------------
+ * Source: Figma "NWS_Internal_Portfolio-Website" design system, global
+ * color palette (node 6:294). Three groups:
+ *   - Main: brand blues (navy/azure/cobalt/sky) — no numeric scale, use
+ *     the name directly (bg-navy, text-cobalt, ...).
+ *   - Neutral: 50–1000 grayscale. Defined as `--color-neutral-*` so it
+ *     REPLACES Tailwind's built-in neutral scale — `bg-neutral-700` etc.
+ *     now resolve to the brand's own values, no separate custom name
+ *     needed. `black`/`white` are Tailwind's defaults and already match
+ *     the design system's #000000/#FFFFFF, so they're left as-is.
+ *   - Status: semantic state colors, namespaced by status+color
+ *     (`status-red-primary`) so future statuses (green, yellow, ...)
+ *     slot in without renaming existing ones.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --navy: #001d60;
+  --azure: #012a9c;
+  --cobalt: #0244d4;
+  --sky: #55d8ff;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --neutral-1000: #0f1117;
+  --neutral-900: #1c1e26;
+  --neutral-800: #2f343d;
+  --neutral-700: #3f4a57;
+  --neutral-600: #676f7a;
+  --neutral-500: #949ba6;
+  --neutral-400: #b5bbc4;
+  --neutral-300: #d8dde5;
+  --neutral-200: #e4e8f0;
+  --neutral-100: #ebeef2;
+  --neutral-50: #f5f7fa;
+
+  --status-red-primary: #e83e48;
+  --status-red-secondary: #ffe8e9;
+
+  --background: #ffffff;
+  --foreground: var(--neutral-900);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: var(--neutral-1000);
+    --foreground: var(--neutral-50);
   }
+}
+
+/*
+ * TYPOGRAPHY SCALE
+ * ------------------------------------------------------------------
+ * Source: Figma "NWS_Internal_Portfolio-Website" design system, DM Sans
+ * type scale (node 6:89). One `--text-*` token per tier/size, each paired
+ * with its line-height per the Tailwind v4 `--text-*--line-height`
+ * convention — this generates a `text-{name}` utility with both font-size
+ * and line-height baked in. Font weight is NOT baked in: pair with the
+ * matching Tailwind weight utility per tier (see the table below), since
+ * weight is a separate axis from size in Tailwind's utility model.
+ *
+ * Tier            Weight     Utility to pair
+ * Display         Bold       font-bold
+ * Headline        Bold       font-bold
+ * Title           Bold       font-bold
+ * Body Emphasized SemiBold   font-semibold
+ * Body Regular    Regular    font-normal
+ * Label           Bold       font-bold
+ *
+ * Example: <h1 class="text-display-lg font-bold">
+ */
+@theme inline {
+  --font-sans: var(--font-dm-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --color-navy: var(--navy);
+  --color-azure: var(--azure);
+  --color-cobalt: var(--cobalt);
+  --color-sky: var(--sky);
+
+  --color-neutral-50: var(--neutral-50);
+  --color-neutral-100: var(--neutral-100);
+  --color-neutral-200: var(--neutral-200);
+  --color-neutral-300: var(--neutral-300);
+  --color-neutral-400: var(--neutral-400);
+  --color-neutral-500: var(--neutral-500);
+  --color-neutral-600: var(--neutral-600);
+  --color-neutral-700: var(--neutral-700);
+  --color-neutral-800: var(--neutral-800);
+  --color-neutral-900: var(--neutral-900);
+  --color-neutral-1000: var(--neutral-1000);
+
+  --color-status-red-primary: var(--status-red-primary);
+  --color-status-red-secondary: var(--status-red-secondary);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --text-display-lg: 4rem; /* 64px */
+  --text-display-lg--line-height: 4.5rem; /* 72px */
+  --text-display-md: 3.5rem; /* 56px */
+  --text-display-md--line-height: 4rem; /* 64px */
+  --text-display-sm: 3rem; /* 48px */
+  --text-display-sm--line-height: 3.5rem; /* 56px */
+
+  --text-headline-lg: 2rem; /* 32px */
+  --text-headline-lg--line-height: 2.5rem; /* 40px */
+  --text-headline-md: 1.75rem; /* 28px */
+  --text-headline-md--line-height: 2.25rem; /* 36px */
+  --text-headline-sm: 1.5rem; /* 24px */
+  --text-headline-sm--line-height: 2rem; /* 32px */
+
+  --text-title-lg: 1.25rem; /* 20px */
+  --text-title-lg--line-height: 1.625rem; /* 26px */
+  --text-title-md: 1rem; /* 16px */
+  --text-title-md--line-height: 1.5rem; /* 24px */
+  --text-title-sm: 0.875rem; /* 14px */
+  --text-title-sm--line-height: 1.25rem; /* 20px */
+
+  --text-body-emphasized-lg: 1rem; /* 16px */
+  --text-body-emphasized-lg--line-height: 1.5rem; /* 24px */
+  --text-body-emphasized-md: 0.875rem; /* 14px */
+  --text-body-emphasized-md--line-height: 1.25rem; /* 20px */
+  --text-body-emphasized-sm: 0.75rem; /* 12px */
+  --text-body-emphasized-sm--line-height: 1rem; /* 16px */
+
+  --text-body-regular-lg: 1rem; /* 16px */
+  --text-body-regular-lg--line-height: 1.5rem; /* 24px */
+  --text-body-regular-md: 0.875rem; /* 14px */
+  --text-body-regular-md--line-height: 1.25rem; /* 20px */
+  --text-body-regular-sm: 0.75rem; /* 12px */
+  --text-body-regular-sm--line-height: 1rem; /* 16px */
+
+  --text-label-lg: 1rem; /* 16px */
+  --text-label-lg--line-height: 1.5rem; /* 24px */
+  --text-label-md: 0.875rem; /* 14px */
+  --text-label-md--line-height: 1.25rem; /* 20px */
+  --text-label-sm: 0.75rem; /* 12px */
+  --text-label-sm--line-height: 1rem; /* 16px */
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Marquee (used by the tag strip under the hero). */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
 }

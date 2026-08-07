@@ -14,7 +14,11 @@
 /coverage
 
 # next.js
-/.next/
+.next/
+.playwright-mcp/
+.claude/
+.mcp.json
+
 /out/
 
 # production

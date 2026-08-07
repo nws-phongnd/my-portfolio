@@ -22,7 +22,7 @@ export function Projects() {
   const secondRow = projects.slice(3);
 
   return (
-    <section className="mx-auto w-full max-w-340 px-6 py-16 sm:py-24">
+    <section className="mx-auto w-full max-w-340 px-10 py-16 sm:py-24">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <SectionHeading>Project</SectionHeading>
         <p className="max-w-sm text-body-regular-lg text-neutral-500">

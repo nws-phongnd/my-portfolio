@@ -48,7 +48,7 @@ export function HeroBanner() {
       </div>
 
       {/* Headline */}
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-8 px-6 py-16 text-center">
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-8 px-10 py-16 text-center">
         <h1
           className="flex flex-col items-center gap-2 font-bold leading-[0.95] tracking-tight text-neutral-900 sm:gap-4"
           style={{ fontSize: "clamp(2.5rem, 8vw, 7rem)" }}

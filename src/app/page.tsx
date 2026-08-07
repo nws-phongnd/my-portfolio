@@ -10,7 +10,7 @@ import { WhatYouGet } from "@/components/sections/what-you-get";
 
 export default function Home() {
   return (
-    <main className="flex flex-col">
+    <main className="flex flex-col bg-white">
       <HeroBanner />
       <MarqueeStrip />
       <Showcase />

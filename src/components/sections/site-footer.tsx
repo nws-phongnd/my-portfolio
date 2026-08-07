@@ -24,7 +24,7 @@ export function SiteFooter() {
         </video>
 
         {/* Dark contact panel */}
-        <div className="relative flex flex-col justify-between overflow-hidden bg-neutral-1000 px-6 py-14 sm:px-12 sm:py-16">
+        <div className="relative flex flex-col justify-between overflow-hidden bg-neutral-1000 px-10 py-14 sm:px-12 sm:py-16">
           <div
             aria-hidden
             className="pointer-events-none absolute right-8 top-16 h-64 w-64 rounded-full bg-white/3 blur-2xl"
@@ -54,7 +54,7 @@ export function SiteFooter() {
               />
               <button
                 type="button"
-                className="shrink-0 rounded-full bg-neutral-900 px-6 py-3 text-label-lg font-bold text-white transition-colors hover:bg-navy"
+                className="shrink-0 rounded-full bg-neutral-900  px-10 py-3 text-label-lg font-bold text-white transition-colors hover:bg-navy"
               >
                 Get Notified
               </button>

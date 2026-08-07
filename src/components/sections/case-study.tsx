@@ -12,7 +12,7 @@ import { caseStudies } from "@/data/home";
 export function CaseStudy() {
   return (
     <section className="bg-neutral-1000 py-16 sm:py-24">
-      <div className="mx-auto grid w-full max-w-340 gap-12 px-6 lg:grid-cols-[minmax(0,360px)_1fr] lg:items-start">
+      <div className="mx-auto grid w-full max-w-340 gap-12 px-10 lg:grid-cols-[minmax(0,360px)_1fr] lg:items-start">
         <div className="flex flex-col gap-6">
           <SectionHeading tone="dark" arrow={false}>
             Our Special Case Study
@@ -27,11 +27,11 @@ export function CaseStudy() {
           </span>
         </div>
 
-        <div className="-mx-6 flex min-w-0 snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-4 lg:mx-0 lg:px-0">
+        <div className="-mx-6 flex min-w-0 snap-x snap-mandatory gap-6 overflow-x-auto px-10 pb-4 lg:mx-0 lg:px-0">
           {caseStudies.map((study) => (
             <article
               key={study.title}
-              className="w-[85vw] shrink-0 snap-start sm:w-[440px]"
+              className="w-[85vw] shrink-0 snap-start sm:w-110"
             >
               <MediaPlaceholder
                 label="Case study"

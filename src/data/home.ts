@@ -89,6 +89,24 @@ export const features: Feature[] = [
     description:
       "A systemized design process and reusable components mean we ship high-quality work in a fraction of the usual time.",
   },
+  {
+    index: "04",
+    title: "Scalable Design Systems",
+    description:
+      "Token-driven components grow with your product, so new features stay consistent without slowing the team down.",
+  },
+  {
+    index: "05",
+    title: "Accessible by Default",
+    description:
+      "We build to WCAG standards from day one — keyboard, contrast, and screen-reader support baked in, not bolted on.",
+  },
+  {
+    index: "06",
+    title: "Data-Informed Decisions",
+    description:
+      "Every flow is validated against real usage and analytics, so the design choices are backed by evidence, not guesswork.",
+  },
 ];
 
 export interface Faq {

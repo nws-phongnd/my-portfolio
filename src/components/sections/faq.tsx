@@ -10,7 +10,7 @@ import { faqs } from "@/data/home";
  */
 export function Faq() {
   return (
-    <section className="mx-auto grid w-full max-w-340 gap-12 px-6 py-16 sm:py-24 lg:grid-cols-2">
+    <section className="mx-auto grid w-full max-w-340 gap-12 px-10 py-16 sm:py-24 lg:grid-cols-2">
       <div className="flex flex-col gap-6">
         <SectionHeading>Have Some Questions?</SectionHeading>
         <div>
@@ -29,7 +29,7 @@ export function Faq() {
           <details
             key={faq.question}
             open={i === 1}
-            className="group rounded-2xl bg-neutral-50 px-6 py-5 open:bg-neutral-100"
+            className="group rounded-2xl bg-neutral-50 px-10 py-5 open:bg-neutral-100"
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
               <span className="text-title-md font-bold text-neutral-900 sm:text-title-lg">

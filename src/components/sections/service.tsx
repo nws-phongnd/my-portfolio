@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  */
 export function Service() {
   return (
-    <section className="mx-auto w-full max-w-340 px-6 py-16 sm:py-24">
+    <section className="mx-auto w-full max-w-340  px-10 py-16 sm:py-24">
       <div className="flex items-start justify-between">
         <SectionHeading>Service</SectionHeading>
         <span className="text-body-regular-lg text-neutral-500">(03)</span>

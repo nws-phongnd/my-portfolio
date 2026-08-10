@@ -1,12 +1,12 @@
-import { marqueeTags } from "@/data/home";
+import type { Dictionary } from "@/i18n/messages/types";
 
 /**
  * Black scrolling tag strip under the hero. The tag list is duplicated so the
  * CSS `marquee` animation (translateX -50%) loops seamlessly. Pauses for
  * reduced-motion users (handled in globals.css).
  */
-export function MarqueeStrip() {
-  const items = [...marqueeTags, ...marqueeTags];
+export function MarqueeStrip({ content }: { content: Dictionary["marquee"] }) {
+  const items = [...content.tags, ...content.tags];
 
   return (
     <div className="w-full overflow-hidden bg-neutral-1000 py-5">

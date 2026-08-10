@@ -2,14 +2,22 @@ import { ArrowUpRight } from "lucide-react";
 
 import { SectionHeading } from "@/components/ui/section-heading";
 import { MediaPlaceholder } from "@/components/ui/media-placeholder";
-import { projects, type ProjectCard } from "@/data/home";
+import { projectLayout, type ProjectAspect } from "@/data/home";
+import type { Dictionary } from "@/i18n/messages/types";
 import { cn } from "@/lib/utils";
 
-const ASPECT: Record<ProjectCard["aspect"], string> = {
+const ASPECT: Record<ProjectAspect, string> = {
   tall: "aspect-4/5",
   short: "aspect-4/3",
   square: "aspect-square",
 };
+
+interface ProjectCard {
+  title: string;
+  subtitle: string;
+  mediaClassName: string;
+  aspect: ProjectAspect;
+}
 
 /**
  * PROJECT section: heading + note, a grid of project cards, a wide
@@ -17,17 +25,22 @@ const ASPECT: Record<ProjectCard["aspect"], string> = {
  * image is a MediaPlaceholder keeping the design's background color, with the
  * corner arrow button rendered as real UI on top.
  */
-export function Projects() {
-  const firstRow = projects.slice(0, 3);
-  const secondRow = projects.slice(3);
+export function Projects({ content }: { content: Dictionary["projects"] }) {
+  // Zip each card's layout (structural) with its text (translatable) by index.
+  const cards: ProjectCard[] = projectLayout.map((layout, i) => ({
+    ...layout,
+    title: content.items[i]?.title ?? "",
+    subtitle: content.items[i]?.subtitle ?? "",
+  }));
+  const firstRow = cards.slice(0, 3);
+  const secondRow = cards.slice(3);
 
   return (
-    <section className="mx-auto w-full max-w-340 px-10 py-16 sm:py-24">
+    <section className="w-full px-10 py-16 sm:py-24">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <SectionHeading>Project</SectionHeading>
+        <SectionHeading>{content.heading}</SectionHeading>
         <p className="max-w-sm text-body-regular-lg text-neutral-500">
-          Have questions about our services? Please fill out the form and we&apos;ll
-          get back to you as soon as possible.
+          {content.intro}
         </p>
       </div>
 
@@ -40,14 +53,20 @@ export function Projects() {
       {/* Wide feature */}
       <div className="mt-12">
         <div className="grid gap-6 sm:grid-cols-2">
-          <MediaPlaceholder label="App carousel" className="aspect-4/3 rounded-3xl bg-neutral-100" />
-          <MediaPlaceholder label="App mockup" className="aspect-4/3 rounded-3xl bg-neutral-100" />
+          <MediaPlaceholder
+            label="App carousel"
+            className="aspect-4/3 rounded-3xl bg-neutral-100"
+          />
+          <MediaPlaceholder
+            label="App mockup"
+            className="aspect-4/3 rounded-3xl bg-neutral-100"
+          />
         </div>
         <h3 className="mt-6 text-title-lg font-bold text-neutral-900">
-          Exclusive Fan Club App
+          {content.feature.title}
         </h3>
         <p className="mt-1 text-body-regular-md text-neutral-500">
-          Have questions about our services?
+          {content.feature.subtitle}
         </p>
       </div>
 
@@ -62,7 +81,7 @@ export function Projects() {
           href="#"
           className="inline-flex items-center gap-2 border-b border-neutral-900 pb-1 text-title-md font-bold text-neutral-900 transition-colors hover:text-cobalt hover:border-cobalt"
         >
-          Explore All Work
+          {content.exploreAll}
           <ArrowUpRight className="size-5" />
         </a>
       </div>

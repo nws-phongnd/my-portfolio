@@ -44,21 +44,22 @@ src/
 │   │                          service, case-study, projects, what-you-get, faq, site-footer)
 │   └── ui/                    generic primitives (section-heading, media-placeholder, tag)
 ├── config/                    site.ts (siteConfig — NOT wired into home yet); themes.ts (orphaned)
-├── data/                      content modules — home.ts (home page copy), portfolio.ts, projects.ts
+├── data/                      structural (non-translatable) data — home.ts (projectLayout/serviceState), portfolio.ts, projects.ts
+├── i18n/                      internationalization — config.ts (locales), get-locale.ts, dictionaries.ts, messages/{types,en}.ts
 ├── lib/                       framework-agnostic helpers — utils.ts → cn() (active); use-hydrated.ts (orphaned)
 └── types/                     shared TS types, no JSX (index.ts)
 ```
 
-> **Design source**: the home page is a faithful build of the Figma "NWS_Internal_Portfolio-Website" full Home frame (node 2256:10887, an agency landing page — hero, marquee, showcase, service, case study, projects, what-you-get, FAQ, footer). The whole page is server components (no `"use client"`): the marquee is a CSS keyframe, the FAQ is native `<details>`. `config/themes.ts` and `lib/use-hydrated.ts` are orphaned leftovers from a deleted theme system — delete once you're sure nothing needs them.
+> **Design source**: the home page is a faithful build of the Figma "NWS_Internal_Portfolio-Website" full Home frame (node 2256:10887, an agency landing page — hero, marquee, showcase, service, case study, projects, what-you-get, FAQ, footer). Most of it is server components: the marquee is a CSS keyframe. Two sections are client components (`"use client"`) for `motion`-driven animation: `what-you-get` (motion-driven sticky stacking-cards scroll effect) and `faq` (native `<details>`, but the left intro column and the accordion items scroll-reveal via staggered Framer Motion variants). `config/themes.ts` and `lib/use-hydrated.ts` are orphaned leftovers from a deleted theme system — delete once you're sure nothing needs them.
 
 > **Media placeholders**: every image/video from the design that isn't a real asset yet is a `<MediaPlaceholder>` (labeled box with a bg) — intentional, so the user swaps them for real assets later. Don't invent/guess imagery; keep using `MediaPlaceholder` for unknown media.
 
 Decision rule for where a new file goes — check in this order:
 
 1. **Is it a route?** (has a URL) → `app/<segment>/page.tsx` (+ `layout.tsx`/`loading.tsx`/`error.tsx` as needed). Nothing else goes directly in `app/`.
-2. **Is it copy for the home page?** → `data/home.ts`. **Site metadata (title/nav/socials)?** → `config/site.ts`. Never hardcode repeated copy in a component.
-3. **Is it a shared TS type with no JSX?** → `types/index.ts` (page-local types can live in the `data/*.ts` module).
-4. **Does it hold a list of records a section renders?** → a `data/*.ts` module, typed against `types/`.
+2. **Is it rendered, translatable copy?** → the locale dictionary (`i18n/messages/en.ts`), keyed by section; add the field to the `Dictionary` interface in `i18n/messages/types.ts` first. **Non-translatable structural data** for that copy (Tailwind classes, aspect ratios, which item is highlighted, asset paths) → `data/*.ts`, zipped with the dictionary by index at render. **Site metadata (title/nav/socials)?** → `config/site.ts`. Never hardcode rendered copy in a component.
+3. **Is it a shared TS type with no JSX?** → `types/index.ts` (page-local types can live in the `data/*.ts` module; dictionary shapes live in `i18n/messages/types.ts`).
+4. **Does it hold a list of records a section renders?** → text goes in the dictionary; structural fields go in a `data/*.ts` module, typed against `types/`.
 5. **Is it a UI component?** → `components/sections/` for a composed page section; `components/ui/` for a generic primitive reused across sections (section-heading, media-placeholder, tag); `components/layout/` for persistent site chrome shared across routes; `assets/icons/` for SVG icon components.
 6. **Is it a non-component helper?** → `lib/`.
 
@@ -68,7 +69,11 @@ Import alias: `@/*` maps to `src/*` (see `tsconfig.json`). Every file in the cod
 
 **Routing**: `app/page.tsx` is the home route, currently just `HeroBanner`. The standard pages (`/about`, `/projects`, `/contact`) live in the `app/(pages)/` route group — route groups don't change URLs; the group exists so those routes can later share layout chrome without affecting home. Dynamic route pages type `params` via the global `PageProps<'/literal/route'>` helper — after adding a dynamic segment, run `next typegen` before `tsc` will pass.
 
-**Content layers**: `src/data/home.ts` holds the home page's section copy (marquee tags, services, case studies, projects, features, FAQs, contact/offices) — the sections read from it. `src/config/site.ts` (`siteConfig`) holds site metadata used by `layout.tsx`; note it is NOT yet wired into the home page (the design uses its own "the studio" branding — reconcile if the user wants their identity there). `src/data/portfolio.ts` (hero/skills/experience) is left over from an earlier portfolio concept and is currently unused by the home page.
+**Content layers / i18n**: the home page is internationalized with the native Next.js App Router pattern (no library). All rendered, translatable copy lives in per-locale dictionaries under `src/i18n/messages/` — `types.ts` declares the `Dictionary` interface (the shape every locale must satisfy; declared explicitly, NOT `typeof en`, so a translated file with different strings stays assignable), and `en.ts` (`export const en: Dictionary`) is the source-of-truth copy. `src/data/home.ts` keeps only **non-translatable structural data** (`projectLayout` = mediaClassName + aspect; `serviceState` = which service row is active), zipped with the dictionary arrays BY INDEX at render — so keep their order/length in sync. Adding a language = add its code to `locales` in `src/i18n/config.ts`, copy `en.ts` → `<code>.ts` and translate, and register it in `src/i18n/dictionaries.ts`; nothing else changes.
+
+Locale resolution is **cookie-based** (`src/i18n/get-locale.ts` reads the `NEXT_LOCALE` cookie, server-only), so there is no `/en`, `/vi` URL segment. While only one locale is configured, `getLocale()` short-circuits to `defaultLocale` WITHOUT reading cookies, keeping pages statically prerendered (`/` builds as Static); the read — and dynamic rendering — kick in automatically when a second locale is added. Server Components get the dictionary via `getDictionary()` (resolves the locale itself); `app/page.tsx` fetches it once and passes each section its typed slice (`dict.hero`, `dict.faq`, …) as a `content` prop — this also feeds the one client section (`what-you-get`), which can't call the server-only loader. `layout.tsx` sets `<html lang>` from `getLocale()`. There is no language switcher UI yet (would set the cookie + a 2nd locale).
+
+`src/config/site.ts` (`siteConfig`) holds site metadata used by `layout.tsx`; note it is NOT yet wired into the home page (the design uses its own "the studio" branding — reconcile if the user wants their identity there). `src/data/portfolio.ts` (hero/skills/experience) is left over from an earlier portfolio concept and is currently unused by the home page.
 
 **Responsive gotcha (already hit once)**: horizontal scrollers and aspect-ratio media inside grid/flex parents need `min-w-0` on the grid/flex CHILD, or the child's `min-width: auto` makes it grow to content width and blow out the page width (breaks `overflow-x-auto` clipping). The case-study carousel and project cards both needed `min-w-0`. When adding any new scroller/media-in-grid, add `min-w-0` and verify no horizontal page overflow at mobile widths.
 

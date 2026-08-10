@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 
 import { siteConfig } from "@/config/site";
+import { getLocale } from "@/i18n/get-locale";
 
 import "./globals.css";
 
@@ -20,9 +21,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale();
+
   return (
-    <html lang="en" className={`${dmSans.variable}`}>
+    <html lang={locale} className={`${dmSans.variable}`}>
       <body>{children}</body>
     </html>
   );

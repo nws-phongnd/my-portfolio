@@ -1,6 +1,5 @@
-import { ArrowDownLeft } from "lucide-react";
-
 import { cn } from "@/lib/utils";
+import { ReceiveIcon } from "@/assets/icons/ReceiveIcon";
 
 /**
  * Large uppercase section title with the design's small diagonal arrow accent.
@@ -12,30 +11,26 @@ export function SectionHeading({
   tone = "light",
   arrow = true,
   className,
+  textClassName,
 }: {
   children: React.ReactNode;
   tone?: "light" | "dark";
   arrow?: boolean;
   className?: string;
+  textClassName?: string;
 }) {
   return (
     <h2
       className={cn(
-        "flex items-center gap-3 font-bold uppercase leading-[1.05] tracking-tight",
-        "text-headline-lg sm:text-display-sm lg:text-display-md",
+        "flex gap-3 items-center font-bold uppercase leading-[1.05] tracking-tight",
+        "text-headline-lg sm:text-display-sm md:text-display-md lg:text-display-lg",
         tone === "dark" ? "text-white" : "text-neutral-900",
         className,
       )}
     >
-      <span>{children}</span>
+      <span className={cn("max-w-fit", textClassName)}>{children}</span>
       {arrow && (
-        <ArrowDownLeft
-          className={cn(
-            "size-8 shrink-0 sm:size-10 lg:size-12",
-            tone === "dark" ? "text-white/70" : "text-neutral-400",
-          )}
-          strokeWidth={1.5}
-        />
+        <ReceiveIcon className="size-8 text-neutral-300 sm:size-10 md:size-12 lg:size-14" />
       )}
     </h2>
   );

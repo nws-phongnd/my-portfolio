@@ -1,6 +1,7 @@
 import { LogoIcon } from "@/assets/icons/LogoIcon";
 import { ArrowUpRight } from "lucide-react";
 
+import type { Dictionary } from "@/i18n/messages/types";
 
 /**
  * Home hero — Figma "NWS_Internal_Portfolio-Website", node 2256:12173 ("Banner").
@@ -13,9 +14,7 @@ import { ArrowUpRight } from "lucide-react";
  * accents are hidden below `sm` to keep the mobile headline clean.
  */
 
-const NAV_LINKS = ["Work", "Service", "About"];
-
-export function HeroBanner() {
+export function HeroBanner({ content }: { content: Dictionary["hero"] }) {
   return (
     <section className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-linear-to-b from-sky/25 via-white to-white">
       <Sparkles />
@@ -24,8 +23,11 @@ export function HeroBanner() {
       <div className="relative z-10 px-4 pt-4 sm:px-6 sm:pt-6">
         <header className="mx-auto flex w-full max-w-340 items-center justify-between rounded-full bg-white/70 px-5 py-3 shadow-sm backdrop-blur-md sm:px-6">
           <LogoIcon className="h-8 w-auto sm:h-9" aria-label="the studio" />
-          <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
-            {NAV_LINKS.map((label) => (
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-8 md:flex"
+          >
+            {content.nav.map((label) => (
               <a
                 key={label}
                 href="#"
@@ -39,7 +41,7 @@ export function HeroBanner() {
             href="#lets-talk"
             className="inline-flex items-center gap-2 rounded-full bg-neutral-900 py-2 pl-5 pr-2 text-label-md font-medium text-white transition-colors hover:bg-navy sm:text-label-lg"
           >
-            Contact
+            {content.contactCta}
             <span className="flex size-7 items-center justify-center rounded-full bg-white text-neutral-900">
               <ArrowUpRight className="size-4" />
             </span>
@@ -87,15 +89,14 @@ export function HeroBanner() {
         </h1>
 
         <p className="max-w-2xl text-headline-sm text-neutral-700">
-          Strategy and design that actually make real sense for your growing
-          brand.
+          {content.tagline}
         </p>
       </div>
 
       {/* Scroll cue */}
       <div className="relative z-10 flex flex-col items-center gap-3 pb-10 text-neutral-500">
         <span className="text-label-sm font-medium uppercase tracking-[0.25em]">
-          Scroll
+          {content.scroll}
         </span>
         <span aria-hidden className="h-14 w-px bg-neutral-300" />
       </div>

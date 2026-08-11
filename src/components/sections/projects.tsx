@@ -36,7 +36,7 @@ export function Projects({ content }: { content: Dictionary["projects"] }) {
   const secondRow = cards.slice(3);
 
   return (
-    <section className="w-full px-10 py-16 sm:py-24">
+    <section className="w-full lg:px-20 md:px-15 px-5 py-16 sm:py-24">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <SectionHeading>{content.heading}</SectionHeading>
         <p className="max-w-sm text-body-regular-lg text-neutral-500">

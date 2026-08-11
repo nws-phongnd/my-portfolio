@@ -145,6 +145,17 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
+/* Hide the page scrollbar visually — scrolling (wheel, drag, keyboard) still
+ * works as normal, only the scrollbar track/thumb is no longer painted. */
+html {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* legacy Edge/IE */
+}
+
+html::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, modern Edge */
+}
+
 /* Marquee (used by the tag strip under the hero). */
 @keyframes marquee {
   from {

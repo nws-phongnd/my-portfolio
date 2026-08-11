@@ -7,22 +7,26 @@ import { Service } from "@/components/sections/service";
 import { Showcase } from "@/components/sections/showcase";
 import { SiteFooter } from "@/components/sections/site-footer";
 import { WhatYouGet } from "@/components/sections/what-you-get";
+import { PortfolioIntro } from "@/components/sections/portfolio-intro";
 import { getDictionary } from "@/i18n/dictionaries";
 
 export default async function Home() {
   const dict = await getDictionary();
 
   return (
-    <main className="flex flex-col bg-white">
-      <HeroBanner content={dict.hero} />
-      <MarqueeStrip content={dict.marquee} />
-      <Showcase />
-      <Service content={dict.service} />
-      <CaseStudy content={dict.caseStudy} />
-      <Projects content={dict.projects} />
-      <WhatYouGet content={dict.whatYouGet} />
-      <Faq content={dict.faq} />
-      <SiteFooter content={dict.footer} />
-    </main>
+    <>
+      <PortfolioIntro />
+      <main className="flex flex-col bg-white">
+        <HeroBanner content={dict.hero} />
+        <MarqueeStrip content={dict.marquee} />
+        <Showcase />
+        <Service content={dict.service} />
+        <CaseStudy content={dict.caseStudy} />
+        <Projects content={dict.projects} />
+        <WhatYouGet content={dict.whatYouGet} />
+        <Faq content={dict.faq} />
+        <SiteFooter content={dict.footer} />
+      </main>
+    </>
   );
 }

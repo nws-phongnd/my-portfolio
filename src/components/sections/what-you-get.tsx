@@ -129,7 +129,7 @@ function StackCard({
     <div className="sticky pb-5" style={{ top: stickyTop }}>
       <motion.article
         style={{ scale, filter, transformOrigin: "center top" }}
-        className="grid min-h-[50vh] overflow-hidden rounded-3xl border border-white/10 bg-neutral-900 shadow-2xl shadow-black/40 lg:grid-cols-2"
+        className="grid max-h-[50vh] overflow-hidden rounded-3xl border border-white/10 bg-neutral-900 shadow-2xl shadow-black/40 lg:grid-cols-2"
       >
         <div className="flex flex-col justify-between gap-10 p-5 md:p-10">
           <div className="flex flex-col gap-4">

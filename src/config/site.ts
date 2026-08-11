@@ -1,11 +1,11 @@
 export const siteConfig = {
-  name: "NWS-Designer",
-  title: "NWS-Designer — Personal Portfolio",
+  name: "NWS Designer",
+  title: "NWS Designer — Personal Portfolio",
   description:
     "Personal portfolio showcasing projects, skills, and experience.",
   url: "https://example.com",
   author: {
-    name: "NWS-Designer",
+    name: "NWS Designer",
     email: "nws-designer@example.com",
   },
   nav: [

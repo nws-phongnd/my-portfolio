@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils";
-import { ReceiveIcon } from "@/assets/icons/ReceiveIcon";
 
 /**
  * Large uppercase section title with the design's small diagonal arrow accent.
@@ -9,7 +8,6 @@ import { ReceiveIcon } from "@/assets/icons/ReceiveIcon";
 export function SectionHeading({
   children,
   tone = "light",
-  arrow = true,
   className,
   textClassName,
 }: {
@@ -29,9 +27,6 @@ export function SectionHeading({
       )}
     >
       <span className={cn("max-w-fit", textClassName)}>{children}</span>
-      {arrow && (
-        <ReceiveIcon className="size-8 text-neutral-300 sm:size-10 md:size-12 lg:size-14" />
-      )}
     </h2>
   );
 }

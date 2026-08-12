@@ -110,12 +110,13 @@ export function PortfolioIntro() {
   );
 
   useEffect(() => {
-    // Starts just after `darken`/`wordOut` (delay 1.5) so the backdrop is
-    // already dimming and the wordmark already fading before the cover
-    // visibly starts moving — see the timeline note above `darken` below.
+    // Starts just after `darken`/`wordOut` (delay 0.8, right as `run` ends)
+    // so the backdrop is already dimming and the wordmark already fading
+    // before the cover visibly starts moving — see the timeline note above
+    // `darken` below.
     const transition: Transition = reduceMotion
       ? { duration: 0 }
-      : { duration: 0.8, delay: 1.6, ease: [0.1, 0, 0.2, 0.8] };
+      : { duration: 0.8, delay: 0.9, ease: [0.1, 0, 0.2, 0.8] };
     const controls = animate(progress, 1, transition);
     controls.then(() => setDone(true));
     return () => controls.stop();
@@ -139,16 +140,17 @@ export function PortfolioIntro() {
 
   // knob run + blue wash (Frame 1 → 2)
   const run = t({
-    duration: 0.9,
+    duration: 0.7,
     delay: 0.1,
     ease: bezier([0.65, 0, 0.35, 1]),
   });
   const wash = t({ duration: 0.8, delay: 0.1, ease: "easeInOut" });
   // Frame 3 timeline: backdrop darkens and the wordmark fades together at
-  // 1.5s, then the bars start sweeping 0.1s later (see `progress`'s own
-  // transition above) once that transition is already visibly underway.
-  const darken = t({ duration: 0.4, delay: 1.5, ease: "easeInOut" });
-  const wordOut = t({ duration: 0.3, delay: 1.5, ease: "easeIn" });
+  // 0.8s (right as the knob's `run` finishes, so there's no dead pause),
+  // then the bars start sweeping 0.1s later (see `progress`'s own transition
+  // above) once that transition is already visibly underway.
+  const darken = t({ duration: 0.4, delay: 0.8, ease: "easeInOut" });
+  const wordOut = t({ duration: 0.3, delay: 0.8, ease: "easeIn" });
 
   return (
     <div className="fixed inset-0 z-100 overflow-hidden">

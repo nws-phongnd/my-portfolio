@@ -1,3 +1,4 @@
+import { AboutTeam } from "@/components/sections/about-team";
 import { CaseStudy } from "@/components/sections/case-study";
 import { Faq } from "@/components/sections/faq";
 import { HeroBanner } from "@/components/sections/hero-banner";
@@ -19,6 +20,7 @@ export default async function Home() {
       <main className="flex flex-col bg-white">
         <HeroBanner content={dict.hero} />
         <MarqueeStrip content={dict.marquee} />
+        <AboutTeam content={dict.aboutTeam} />
         <Showcase />
         <Service content={dict.service} />
         <CaseStudy content={dict.caseStudy} />

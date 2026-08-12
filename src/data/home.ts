@@ -28,9 +28,18 @@ export const projectLayout: ProjectLayout[] = [
   { mediaClassName: "bg-neutral-100", aspect: "square" },
 ];
 
-/** Which service row is highlighted — aligned with `dictionary.service.items`. */
-export const serviceState: { active: boolean }[] = [
-  { active: false },
-  { active: true },
-  { active: false },
+export interface ServiceItemState {
+  /** Whether this row is highlighted before any hover interaction. */
+  default: boolean;
+  /** Video shown in the floating "View detail" thumbnail when this row is
+   *  active. All three rows share one file for now — give each its own
+   *  footage here once it exists; nothing else needs to change. */
+  video: string;
+}
+
+/** Per-row state for the service list — aligned with `dictionary.service.items`. */
+export const serviceState: ServiceItemState[] = [
+  { default: false, video: "/assets/videos/mobile-app-development.mp4" },
+  { default: true, video: "/assets/videos/mobile-app-development.mp4" },
+  { default: false, video: "/assets/videos/mobile-app-development.mp4" },
 ];

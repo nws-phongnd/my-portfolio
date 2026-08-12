@@ -28,6 +28,11 @@ export interface FeatureText {
   description: string;
 }
 
+export interface StatText {
+  value: string;
+  label: string;
+}
+
 export interface FaqText {
   question: string;
   answer: string;
@@ -49,6 +54,12 @@ export interface Dictionary {
   };
   marquee: {
     tags: string[];
+  };
+  aboutTeam: {
+    heading: string;
+    intro: string;
+    /** Stat counters, rendered as sticky stacking rows (à la `whatYouGet`). */
+    stats: StatText[];
   };
   service: {
     heading: string;

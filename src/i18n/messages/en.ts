@@ -22,6 +22,17 @@ export const en: Dictionary = {
       "Product Strategy",
     ],
   },
+  aboutTeam: {
+    heading: "About the Team",
+    intro:
+      "We're a multidisciplinary design team inside Newwave Solution. From product thinking to the last pixel, we partner with startups and enterprises to ship digital products that look sharp and actually work.",
+    stats: [
+      { value: "120+", label: "Projects delivered" },
+      { value: "10+", label: "Years of experience" },
+      { value: "60+", label: "Happy clients" },
+      { value: "12", label: "In-house designers" },
+    ],
+  },
   service: {
     heading: "Service",
     intro:

@@ -14,6 +14,11 @@ import {
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { Dictionary, FeatureText } from "@/i18n/messages/types";
 import { cn } from "@/lib/utils";
+import {
+  descriptionDark,
+  subTitleDark,
+  subTitleLight,
+} from "@/lib/section-styles";
 
 const headerStagger: Variants = {
   hidden: {},
@@ -102,14 +107,14 @@ export function WhatYouGet({ content }: { content: Dictionary["whatYouGet"] }) {
 
         <motion.p
           variants={reduceMotion ? undefined : fadeInRight}
-          className="md:mt-10 mt-5 text-label-sm--line-height: md:text-label-lg--line-height tracking-wide text-white font-semibold"
+          className={subTitleDark}
         >
           {content.subtitle}
         </motion.p>
 
         <motion.p
           variants={reduceMotion ? undefined : fadeInLeft}
-          className="md:mt-4 mt-2 text-label-sm--line-height: md:text-label-lg--line-height tracking-wide text-neutral-400"
+          className={descriptionDark}
         >
           {content.intro}
         </motion.p>

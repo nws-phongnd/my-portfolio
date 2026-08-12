@@ -43,3 +43,11 @@ export const serviceState: ServiceItemState[] = [
   { default: true, video: "/assets/videos/mobile-app-development.mp4" },
   { default: false, video: "/assets/videos/mobile-app-development.mp4" },
 ];
+
+/** Video shown for each case-study card — aligned with `dictionary.caseStudy.items`. */
+export const caseStudyVideos: string[] = [
+  "/assets/videos/case-study-1.mp4",
+  "/assets/videos/case-study-2.mp4",
+  "/assets/videos/case-study-3.mp4",
+  "/assets/videos/case-study-4.mp4",
+];

@@ -9,3 +9,13 @@
  * this rather than a separate X/Y export.
  */
 export const sectionPadding = "wide:p-30! lg:p-20 md:p-15 p-5 py-10";
+
+export const subTitleLight =
+  "md:mt-10 mt-5 text-label-sm--line-height md:text-label-md--line-height lg:text-label-lg--line-height tracking-wide font-semibold text-neutral-900";
+export const descriptionLight =
+  "md:mt-4 mt-2 text-label-sm--line-height md:text-label-md--line-height lg:text-label-lg--line-height tracking-wide text-neutral-600";
+
+export const subTitleDark =
+  "md:mt-10 mt-5 text-label-sm--line-height md:text-label-md--line-height lg:text-label-lg--line-height tracking-wide font-semibold text-white";
+export const descriptionDark =
+  "md:mt-4 mt-2 text-label-sm--line-height md:text-label-md--line-height lg:text-label-lg--line-height tracking-wide text-neutral-400";

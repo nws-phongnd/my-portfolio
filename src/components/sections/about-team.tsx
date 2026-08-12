@@ -13,7 +13,7 @@ import {
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { Dictionary, StatText } from "@/i18n/messages/types";
 import { cn } from "@/lib/utils";
-import { sectionPadding } from "@/lib/section-styles";
+import { descriptionLight, sectionPadding } from "@/lib/section-styles";
 
 /**
  * ABOUT THE TEAM — intro copy pinned on the left; on the right, the stat
@@ -50,9 +50,7 @@ export function AboutTeam({ content }: { content: Dictionary["aboutTeam"] }) {
           className="flex flex-col lg:sticky lg:top-6 lg:h-fit"
         >
           <SectionHeading>{content.heading}</SectionHeading>
-          <p className="md:mt-10 mt-5 text-label-sm--line-height: md:text-label-lg--line-height tracking-wide text-neutral-600">
-            {content.intro}
-          </p>
+          <p className={descriptionLight}>{content.intro}</p>
         </motion.div>
 
         <div ref={listRef} className="relative w-full">

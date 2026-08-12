@@ -17,7 +17,7 @@ export function Showcase() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section className={cn(sectionPadding)}>
+    <section className={cn("", `${sectionPadding} wide:py-0!`)}>
       <motion.video
         className="aspect-video w-full rounded-3xl bg-neutral-100 object-cover"
         initial={reduceMotion ? undefined : { opacity: 0, y: 32 }}

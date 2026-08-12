@@ -37,11 +37,7 @@ export const en: Dictionary = {
     heading: "Service",
     intro:
       "Design from scratch, redesign, or product improvement. We follow industry standards and create the best UI UX design for both App & Website.",
-    items: [
-      "Web app development",
-      "Mobile app development",
-      "Brand Website",
-    ],
+    items: ["Web app development", "Mobile app development", "Brand Website"],
   },
   caseStudy: {
     heading: "Our Special Case Study",
@@ -60,6 +56,12 @@ export const en: Dictionary = {
         description:
           "A client-facing portal that gives every retainer full visibility and streamlined communication.",
         tags: ["UI/UX", "Dashboard"],
+      },
+      {
+        title: "CashCraft App",
+        description:
+          "Interface design for a personal finance app that makes spending insights feel effortless.",
+        tags: ["Mobile", "Fintech"],
       },
       {
         title: "CashCraft App",

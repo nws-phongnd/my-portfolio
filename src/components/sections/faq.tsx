@@ -12,7 +12,11 @@ import {
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { Dictionary, FaqText } from "@/i18n/messages/types";
 import { cn } from "@/lib/utils";
-import { sectionPadding } from "@/lib/section-styles";
+import {
+  descriptionLight,
+  sectionPadding,
+  subTitleLight,
+} from "@/lib/section-styles";
 
 /**
  * Reveal order: the left intro column animates in first, then the right
@@ -81,13 +85,13 @@ export function Faq({ content }: { content: Dictionary["faq"] }) {
         <div>
           <motion.p
             variants={reduceMotion ? undefined : fadeInRight}
-            className="md:mt-10 mt-5 text-label-sm--line-height: md:text-label-lg--line-height tracking-wide font-semibold text-neutral-900"
+            className={subTitleLight}
           >
             {content.notFinding}
           </motion.p>
           <motion.p
             variants={reduceMotion ? undefined : fadeInLeft}
-            className="md:mt-4 mt-2 text-label-sm--line-height: md:text-label-lg--line-height tracking-wide text-neutral-600"
+            className={descriptionLight}
           >
             {content.notFindingBody}
           </motion.p>

@@ -2,18 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  type Variants,
-} from "motion/react";
+import { motion, useReducedMotion, type Variants } from "motion/react";
 
 import { SectionHeading } from "@/components/ui/section-heading";
 import { serviceState } from "@/data/home";
 import type { Dictionary } from "@/i18n/messages/types";
 import { cn } from "@/lib/utils";
-import { sectionPadding } from "@/lib/section-styles";
+import { descriptionLight, sectionPadding } from "@/lib/section-styles";
 
 const DEFAULT_INDEX = serviceState.findIndex((item) => item.default);
 
@@ -49,16 +44,28 @@ const fadeInUp: Variants = {
  * from the right, rows fading up in sequence (`whileInView`, once).
  * "Mobile app development" is highlighted by default; hovering another row
  * highlights it instead, hides that row's arrow, and swaps the floating
- * "View detail" video, which slides in from the right edge of the screen
- * (the outgoing one exits to the left) — the section clips horizontal
- * overflow (`overflow-x-hidden`) so that long travel distance never blows
- * out the page width. All three rows point at the same video file for now
- * (`serviceState[i].video`) — give each its own footage there once it
- * exists, nothing else here needs to change.
+ * "View detail" video: the new video slides in from the right edge of the
+ * screen and covers the outgoing one, which stays perfectly still underneath
+ * — the section clips horizontal overflow (`overflow-x-hidden`) so that long
+ * travel distance never blows out the page width. All three rows point at
+ * the same video file for now (`serviceState[i].video`) — give each its own
+ * footage there once it exists, nothing else here needs to change.
+ *
+ * The still/sliding split is two layers, not an `AnimatePresence` exit:
+ * `settledIndex` (updated only once the slide-in finishes) renders a plain,
+ * never-animated video underneath; `activeIndex` renders the animated
+ * incoming video on top only while the two differ. An `AnimatePresence`
+ * `exit` was tried first, but Framer Motion treats an exit target equal to
+ * the element's current position as a no-op and unmounts it almost
+ * immediately rather than holding it for the transition, which defeated the
+ * "stays still until covered" effect.
  */
 export function Service({ content }: { content: Dictionary["service"] }) {
   const [activeIndex, setActiveIndex] = useState(DEFAULT_INDEX);
+  const [settledIndex, setSettledIndex] = useState(DEFAULT_INDEX);
   const activeVideo = serviceState[activeIndex]?.video;
+  const settledVideo = serviceState[settledIndex]?.video;
+  const isTransitioning = activeIndex !== settledIndex;
   const reduceMotion = useReducedMotion();
 
   const thumbRef = useRef<HTMLDivElement>(null);
@@ -85,17 +92,17 @@ export function Service({ content }: { content: Dictionary["service"] }) {
     >
       <motion.div
         variants={reduceMotion ? undefined : fadeInLeft}
-        className="flex items-start justify-between"
+        className="flex items-center justify-between"
       >
         <SectionHeading>{content.heading}</SectionHeading>
-        <span className="text-body-regular-sm text-neutral-500 sm:text-body-regular-md lg:text-body-regular-lg">
+        <span className="text-body-regular-sm text-neutral-500 sm:text-body-regular-md lg:text-body-regular-lg--line-height">
           (03)
         </span>
       </motion.div>
 
       <motion.p
         variants={reduceMotion ? undefined : fadeInRight}
-        className="md:mt-10 mt-5 max-w-3xl text-body-regular-md text-neutral-600 sm:text-body-regular-lg md:text-title-lg lg:text-headline-sm"
+        className={descriptionLight}
       >
         {content.intro}
       </motion.p>
@@ -107,7 +114,10 @@ export function Service({ content }: { content: Dictionary["service"] }) {
         {content.items.map((title, i) => {
           const active = i === activeIndex;
           return (
-            <motion.li variants={reduceMotion ? undefined : fadeInUp} key={title}>
+            <motion.li
+              variants={reduceMotion ? undefined : fadeInUp}
+              key={title}
+            >
               <a
                 href="#"
                 onMouseEnter={() => setActiveIndex(i)}
@@ -142,30 +152,43 @@ export function Service({ content }: { content: Dictionary["service"] }) {
          * section itself clips (`overflow-x-hidden`) so the video can travel
          * the full distance from the true right edge of the screen and still
          * be seen sliding in, rather than just wiping in over its own small
-         * thumbnail width. */}
+         * thumbnail width. The settled video underneath never animates — it
+         * only swaps (via `key`, forcing a clean reload) once the incoming
+         * one finishes covering it. */}
         <div
           ref={thumbRef}
           className="absolute right-40 top-1/2 hidden h-40 w-64 -translate-y-1/2 xl:block"
         >
-          <AnimatePresence initial={false}>
-            {activeVideo && (
-              <motion.video
-                key={activeIndex}
-                initial={{ x: enterX }}
-                animate={{ x: 0 }}
-                exit={{ x: "-100%" }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-                className="absolute inset-0 size-full rounded-2xl border border-neutral-200 object-cover shadow-xl"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-              >
-                <source src={activeVideo} type="video/mp4" />
-              </motion.video>
-            )}
-          </AnimatePresence>
+          {settledVideo && (
+            <video
+              key={settledIndex}
+              className="absolute inset-0 size-full rounded-2xl border border-neutral-200 object-cover shadow-xl"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+            >
+              <source src={settledVideo} type="video/mp4" />
+            </video>
+          )}
+          {isTransitioning && activeVideo && (
+            <motion.video
+              key={activeIndex}
+              initial={{ x: enterX }}
+              animate={{ x: 0 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              onAnimationComplete={() => setSettledIndex(activeIndex)}
+              className="absolute inset-0 size-full rounded-2xl border border-neutral-200 object-cover shadow-xl"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+            >
+              <source src={activeVideo} type="video/mp4" />
+            </motion.video>
+          )}
         </div>
       </motion.ul>
     </motion.section>

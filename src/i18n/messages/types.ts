@@ -64,7 +64,8 @@ export interface Dictionary {
   service: {
     heading: string;
     intro: string;
-    /** Service titles, index-aligned with `serviceState` in data/home.ts. */
+    /** Service titles — no structural data to zip; hover state is local UI
+     *  state in `service.tsx`, not per-item data. */
     items: string[];
   };
   caseStudy: {

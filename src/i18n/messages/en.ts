@@ -74,7 +74,7 @@ export const en: Dictionary = {
   projects: {
     heading: "Project",
     intro:
-      "Have questions about our services? Please fill out the form and we'll get back to you as soon as possible.",
+      "Have questions about our services? Please fill out the form and we'll get back to you as soo...",
     exploreAll: "Explore All Work",
     feature: {
       title: "Exclusive Fan Club App",

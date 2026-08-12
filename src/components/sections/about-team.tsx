@@ -1,14 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useInView,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { Dictionary, StatText } from "@/i18n/messages/types";
@@ -16,27 +9,13 @@ import { cn } from "@/lib/utils";
 import { descriptionLight, sectionPadding } from "@/lib/section-styles";
 
 /**
- * ABOUT THE TEAM — intro copy pinned on the left; on the right, the stat
- * counters (120+ Projects delivered, ...) reveal one at a time as you scroll,
- * using the same sticky "stacking" technique as `what-you-get.tsx`: each row
- * is `position: sticky` at the same top offset, so the next row slides up and
- * covers the previous one. Unlike `what-you-get.tsx`'s dark, opaque cards, these
- * rows are flat text on the section's white background, so the previous row
- * recedes via opacity + scale (a fade) rather than `brightness` — dimming a
- * white row toward gray would show as a visible gray box before the next row
- * catches up to cover it.
- *
- * Both the intro column and each row fade/slide in the first time they enter
- * the viewport (`whileInView`, `once: true`), and each row's number counts up
- * from 0 to its target the first time IT scrolls into view, rather than
- * appearing statically.
+ * ABOUT THE TEAM — intro copy pinned on the left; on the right, a plain
+ * normal-flow list of stat rows (120+ Projects delivered, ...), each fading
+ * up into view the first time it's scrolled to (`whileInView`, once), and
+ * each row's number counting up from 0 to its target the first time IT
+ * scrolls into view, rather than appearing statically.
  */
 export function AboutTeam({ content }: { content: Dictionary["aboutTeam"] }) {
-  const listRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: listRef,
-    offset: ["start start", "end end"],
-  });
   const reduceMotion = useReducedMotion();
 
   return (
@@ -53,15 +32,9 @@ export function AboutTeam({ content }: { content: Dictionary["aboutTeam"] }) {
           <p className={descriptionLight}>{content.intro}</p>
         </motion.div>
 
-        <div ref={listRef} className="relative w-full">
-          {content.stats.map((stat, i) => (
-            <StatRow
-              key={stat.label}
-              stat={stat}
-              index={i}
-              total={content.stats.length}
-              progress={scrollYProgress}
-            />
+        <div className="relative w-full">
+          {content.stats.map((stat) => (
+            <StatRow key={stat.label} stat={stat} />
           ))}
         </div>
       </div>
@@ -69,50 +42,21 @@ export function AboutTeam({ content }: { content: Dictionary["aboutTeam"] }) {
   );
 }
 
-function StatRow({
-  stat,
-  index,
-  total,
-  progress,
-}: {
-  stat: StatText;
-  index: number;
-  total: number;
-  progress: MotionValue<number>;
-}) {
-  const start = index / total;
-  const end = (index + 1) / total;
-  const isLast = index === total - 1;
+function StatRow({ stat }: { stat: StatText }) {
   const reduceMotion = useReducedMotion();
-
-  const scale = useTransform(
-    progress,
-    [start, end],
-    isLast ? [1, 1] : [1, 0.92],
-  );
-  const opacity = useTransform(
-    progress,
-    [start, end],
-    isLast ? [1, 1] : [1, 0.5],
-  );
 
   return (
     <motion.div
-      className="sticky top-6 bg-white"
       initial={reduceMotion ? undefined : { opacity: 0, y: 24 }}
       whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.5 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
+      className="flex flex-col items-end gap-4 border-b border-neutral-200 py-8 sm:gap-6 sm:py-10 lg:gap-8 lg:py-14"
     >
-      <motion.div
-        style={{ scale, opacity, transformOrigin: "center top" }}
-        className="flex flex-col items-end gap-4 border-b border-neutral-200 py-8 sm:gap-6 sm:py-10 lg:gap-8 lg:py-14"
-      >
-        <StatValue value={stat.value} />
-        <p className="text-right text-headline-sm text-neutral-600">
-          {stat.label}
-        </p>
-      </motion.div>
+      <StatValue value={stat.value} />
+      <p className="text-right text-headline-sm text-neutral-600">
+        {stat.label}
+      </p>
     </motion.div>
   );
 }

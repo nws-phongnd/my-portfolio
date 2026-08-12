@@ -23,26 +23,36 @@ import { descriptionDark, sectionPadding } from "@/lib/section-styles";
  * screen size (not gated behind a breakpoint) for the same reason
  * `what-you-get.tsx` isn't: its pin is plain CSS `position: sticky`, which
  * doesn't care about width. The whole section pins full-height (`sticky`
- * inside a wrapper tall enough to cover the horizontal travel distance 1:1)
- * while the card track's `x` is driven by that scroll range (`useScroll` +
- * `useTransform`). Heading/intro stack above the track on narrow screens and
- * move to the left 5/12 (track takes the right 7/12) at `lg+`.
+ * inside a wrapper tall enough to cover the horizontal travel distance 1:1).
+ *
+ * The horizontal scroll-drive moves EVERYTHING — heading, intro, and the
+ * card track are one single flex row (`movingRef`), all sharing the same
+ * `x` — not just the cards. So the heading/intro scroll away to the left
+ * along with the video cards as you scroll, rather than staying pinned in
+ * place while only the cards pan past them. Heading/intro stack above the
+ * track on narrow screens and sit at the left 5/12 (track at the right
+ * 7/12) at `lg+`; the sticky viewport clips both axes so nothing overflows
+ * the page while off-screen.
+ *
+ * The entrance reveal (fade up) and the scroll-linked `x` both live on
+ * `movingRef` — safe to combine since they target different transform
+ * channels (`y` vs `x`), unlike stacking two effects on the same property.
  */
 export function CaseStudy({ content }: { content: Dictionary["caseStudy"] }) {
   const reduceMotion = useReducedMotion();
 
   const pinRef = useRef<HTMLDivElement>(null);
-  const trackWrapperRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const movingRef = useRef<HTMLDivElement>(null);
   const [maxTranslate, setMaxTranslate] = useState(0);
 
   useEffect(() => {
-    const wrapper = trackWrapperRef.current;
-    const track = trackRef.current;
-    if (!wrapper || !track) return;
+    const viewportEl = viewportRef.current;
+    const movingEl = movingRef.current;
+    if (!viewportEl || !movingEl) return;
 
     const measure = () => {
-      setMaxTranslate(Math.max(0, track.scrollWidth - wrapper.clientWidth));
+      setMaxTranslate(Math.max(0, movingEl.scrollWidth - viewportEl.clientWidth));
     };
     measure();
 
@@ -50,8 +60,8 @@ export function CaseStudy({ content }: { content: Dictionary["caseStudy"] }) {
     // layout shifts that aren't a viewport resize (e.g. web fonts loading
     // and reflowing the card text), which a resize listener would miss.
     const observer = new ResizeObserver(measure);
-    observer.observe(wrapper);
-    observer.observe(track);
+    observer.observe(viewportEl);
+    observer.observe(movingEl);
     return () => observer.disconnect();
   }, [content.items.length]);
 
@@ -62,7 +72,10 @@ export function CaseStudy({ content }: { content: Dictionary["caseStudy"] }) {
   // Raw scroll progress updates in the same discrete steps as the scroll
   // events feeding it (mouse-wheel ticks especially), which reads as jittery
   // once mapped straight to a large horizontal translation. Smoothing it
-  // through a spring first gives the track a bit of inertia instead.
+  // through a spring first gives the track a bit of inertia instead. Keep
+  // stiffness fairly high — dropping it further to add more "glide" ends up
+  // reading as sluggish/lagged rather than smooth, since it can't keep up
+  // with the scroll input.
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 300,
     damping: 40,
@@ -77,35 +90,34 @@ export function CaseStudy({ content }: { content: Dictionary["caseStudy"] }) {
       style={{ height: `calc(100vh + ${maxTranslate}px)` }}
     >
       <div
-        className={cn(
-          "sticky top-0 flex h-screen flex-col justify-center lg:flex-row lg:items-center lg:gap-12",
-          sectionPadding,
-        )}
+        ref={viewportRef}
+        className="sticky top-0 flex h-screen items-center overflow-hidden"
       >
         <motion.div
-          initial={reduceMotion ? undefined : { opacity: 0, x: -32 }}
-          whileInView={reduceMotion ? undefined : { opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
+          ref={movingRef}
+          initial={reduceMotion ? undefined : { opacity: 0, y: 32 }}
+          whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="flex flex-col lg:w-5/12 lg:shrink-0"
+          style={{ x, willChange: "transform" }}
+          className={cn(
+            "flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-12",
+            sectionPadding,
+          )}
         >
-          <SectionHeading tone="dark" arrow={false}>
-            {content.heading}
-          </SectionHeading>
-          <p className={descriptionDark}>{content.intro}</p>
-          <span className="md:mt-10 mt-2 inline-flex items-center gap-2 text-label-md font-medium uppercase tracking-[0.2em] text-neutral-400">
-            {content.scroll} <ArrowRight className="size-4" />
-          </span>
-        </motion.div>
+          <div className="flex flex-col lg:w-3/12 lg:shrink-0">
+            <SectionHeading tone="dark" arrow={false}>
+              {content.heading}
+            </SectionHeading>
+            <p className={descriptionDark}>{content.intro}</p>
+            <span className="md:mt-10 mt-2 inline-flex items-center gap-2 text-label-md font-medium uppercase tracking-[0.2em] text-neutral-400">
+              {content.scroll} <ArrowRight className="size-4" />
+            </span>
+          </div>
 
-        {/* Card track — pinned + horizontally scroll-driven at every size. */}
-        <div
-          ref={trackWrapperRef}
-          className="mt-10 overflow-hidden lg:mt-0 lg:w-7/12"
-        >
-          <motion.div ref={trackRef} style={{ x }} className="flex gap-6">
+          <div className="flex gap-6">
             {content.items.map((study, i) => (
-              <article key={i} className="w-[85vw] shrink-0 sm:w-110">
+              <article key={i} className="w-[95vw] shrink-0 sm:w-110">
                 <video
                   className="mb-5 aspect-4/3 w-full rounded-2xl bg-neutral-800 object-cover"
                   autoPlay
@@ -131,8 +143,8 @@ export function CaseStudy({ content }: { content: Dictionary["caseStudy"] }) {
                 </div>
               </article>
             ))}
-          </motion.div>
-        </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

@@ -4,6 +4,8 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { MediaPlaceholder } from "@/components/ui/media-placeholder";
 import { Tag } from "@/components/ui/tag";
 import type { Dictionary } from "@/i18n/messages/types";
+import { cn } from "@/lib/utils";
+import { sectionPadding } from "@/lib/section-styles";
 
 /**
  * OUR SPECIAL CASE STUDY — dark section with an intro block and a horizontally
@@ -11,7 +13,7 @@ import type { Dictionary } from "@/i18n/messages/types";
  */
 export function CaseStudy({ content }: { content: Dictionary["caseStudy"] }) {
   return (
-    <section className="bg-neutral-1000 py-16 sm:py-24">
+    <section className={cn("bg-neutral-1000", sectionPadding)}>
       <div className="grid w-full gap-12 px-10 lg:grid-cols-[minmax(0,360px)_1fr] lg:items-start">
         <div className="flex flex-col gap-6">
           <SectionHeading tone="dark" arrow={false}>

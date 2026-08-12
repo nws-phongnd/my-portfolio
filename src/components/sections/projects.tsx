@@ -5,6 +5,7 @@ import { MediaPlaceholder } from "@/components/ui/media-placeholder";
 import { projectLayout, type ProjectAspect } from "@/data/home";
 import type { Dictionary } from "@/i18n/messages/types";
 import { cn } from "@/lib/utils";
+import { sectionPadding } from "@/lib/section-styles";
 
 const ASPECT: Record<ProjectAspect, string> = {
   tall: "aspect-4/5",
@@ -36,7 +37,7 @@ export function Projects({ content }: { content: Dictionary["projects"] }) {
   const secondRow = cards.slice(3);
 
   return (
-    <section className="w-full lg:px-20 md:px-15 px-5 py-16 sm:py-24">
+    <section className={cn("w-full", sectionPadding)}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <SectionHeading>{content.heading}</SectionHeading>
         <p className="max-w-sm text-body-regular-lg text-neutral-500">

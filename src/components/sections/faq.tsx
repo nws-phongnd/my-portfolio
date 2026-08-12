@@ -1,10 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  type Variants,
+} from "motion/react";
 
 import { SectionHeading } from "@/components/ui/section-heading";
-import type { Dictionary } from "@/i18n/messages/types";
+import type { Dictionary, FaqText } from "@/i18n/messages/types";
+import { cn } from "@/lib/utils";
+import { sectionPadding } from "@/lib/section-styles";
 
 /**
  * Reveal order: the left intro column animates in first, then the right
@@ -13,6 +21,11 @@ import type { Dictionary } from "@/i18n/messages/types";
  * its two direct children (left, right-list); the right-list's own variants
  * stagger ITS children (each FAQ item), so the cascade only starts once the
  * left column's reveal has begun.
+ *
+ * Within the left column, the heading/notFinding/notFindingBody lines
+ * themselves interleave left/right/left (`fadeInLeft`/`fadeInRight`/
+ * `fadeInLeft`) via their own nested `introStagger` container, rather than
+ * moving in together as one block.
  */
 const container: Variants = {
   hidden: {},
@@ -27,6 +40,11 @@ const fadeInLeft: Variants = {
 const list: Variants = {
   hidden: {},
   visible: { transition: { staggerChildren: 0.12 } },
+};
+
+const introStagger: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.15 } },
 };
 
 const fadeInRight: Variants = {
@@ -44,24 +62,35 @@ export function Faq({ content }: { content: Dictionary["faq"] }) {
 
   return (
     <motion.section
-      className="grid w-full gap-8 lg:px-20 md:px-15 px-5 py-30 sm:gap-10 sm:py-24 lg:gap-12 lg:grid-cols-2"
+      className={cn(
+        "grid w-full gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-12",
+        sectionPadding,
+      )}
       initial={reduceMotion ? undefined : "hidden"}
       whileInView={reduceMotion ? undefined : "visible"}
       viewport={{ once: true, amount: 0.3 }}
       variants={reduceMotion ? undefined : container}
     >
       <motion.div
-        variants={reduceMotion ? undefined : fadeInLeft}
-        className="flex flex-col gap-6 sm:gap-8 lg:gap-10"
+        variants={reduceMotion ? undefined : introStagger}
+        className="flex flex-col"
       >
-        <SectionHeading>{content.heading}</SectionHeading>
+        <motion.div variants={reduceMotion ? undefined : fadeInLeft}>
+          <SectionHeading>{content.heading}</SectionHeading>
+        </motion.div>
         <div>
-          <p className="max-w-sm text-headline-sm font-semibold uppercase tracking-wide text-neutral-900">
+          <motion.p
+            variants={reduceMotion ? undefined : fadeInRight}
+            className="md:mt-10 mt-5 text-label-sm--line-height: md:text-label-lg--line-height tracking-wide font-semibold text-neutral-900"
+          >
             {content.notFinding}
-          </p>
-          <p className="mt-4 max-w-lg text-headline-sm text-neutral-600">
+          </motion.p>
+          <motion.p
+            variants={reduceMotion ? undefined : fadeInLeft}
+            className="md:mt-4 mt-2 text-label-sm--line-height: md:text-label-lg--line-height tracking-wide text-neutral-600"
+          >
             {content.notFindingBody}
-          </p>
+          </motion.p>
         </div>
       </motion.div>
 
@@ -70,24 +99,65 @@ export function Faq({ content }: { content: Dictionary["faq"] }) {
         className="flex flex-col gap-3"
       >
         {content.items.map((faq) => (
-          <motion.details
+          <FaqItem
             key={faq.question}
+            faq={faq}
             variants={reduceMotion ? undefined : fadeInRight}
-            className="group rounded-2xl bg-neutral-50 sm:p-6 p-4 open:bg-neutral-100"
-          >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
-              <span className="text-title-sm font-semibold text-neutral-900 sm:text-title-md md:text-title-lg lg:text-headline-sm">
-                {faq.question}
-              </span>
-              <Plus className="size-6 shrink-0 text-neutral-500 group-open:hidden" />
-              <Minus className="hidden size-6 shrink-0 text-neutral-500 group-open:block" />
-            </summary>
-            <p className="mt-4 max-w-xl text-body-regular-sm text-neutral-600 sm:text-body-regular-md md:text-body-regular-lg lg:text-title-lg">
-              {faq.answer}
-            </p>
-          </motion.details>
+          />
         ))}
       </motion.div>
     </motion.section>
+  );
+}
+
+/**
+ * A single accordion row. Built on a plain button + animated height (not
+ * native `<details>`) so the open/close transition can be smoothly animated —
+ * `<details>`'s native `open` toggle hides its content with `display: none`
+ * instantly, which would cut off any closing animation on the answer.
+ */
+function FaqItem({ faq, variants }: { faq: FaqText; variants?: Variants }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      variants={variants}
+      className={cn(
+        "rounded-2xl bg-neutral-50 p-4 transition-colors sm:p-6",
+        isOpen && "bg-neutral-100",
+      )}
+    >
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((open) => !open)}
+        className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
+      >
+        <span className="text-title-sm font-semibold text-neutral-900 sm:text-title-md md:text-title-lg lg:text-headline-sm">
+          {faq.question}
+        </span>
+        {isOpen ? (
+          <Minus className="size-6 shrink-0 text-neutral-500" />
+        ) : (
+          <Plus className="size-6 shrink-0 text-neutral-500" />
+        )}
+      </button>
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            initial={reduceMotion ? undefined : { height: 0, opacity: 0 }}
+            animate={reduceMotion ? undefined : { height: "auto", opacity: 1 }}
+            exit={reduceMotion ? undefined : { height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+            className="overflow-hidden"
+          >
+            <p className="mt-4 max-w-xl text-body-regular-sm text-neutral-600 sm:text-body-regular-md md:text-body-regular-lg lg:text-title-lg">
+              {faq.answer}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }

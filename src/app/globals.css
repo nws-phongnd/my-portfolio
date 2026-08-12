@@ -73,6 +73,14 @@
   --font-sans: var(--font-dm-sans);
   --font-mono: var(--font-geist-mono);
 
+  /* Custom breakpoint for the section side-padding step-up at very wide
+   * screens (`wide:px-30`). Registered as a real `--breakpoint-*` (not an
+   * arbitrary `min-[1440px]:` variant) so Tailwind sorts its media query
+   * correctly against `lg`/`xl` in the generated cascade — arbitrary
+   * bracket breakpoints are NOT sorted against named ones and can silently
+   * lose the cascade to a lower named breakpoint declared later. */
+  --breakpoint-wide: 1441px;
+
   --color-navy: var(--navy);
   --color-azure: var(--azure);
   --color-cobalt: var(--cobalt);

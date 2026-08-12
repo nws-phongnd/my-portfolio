@@ -4,13 +4,31 @@ import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionTemplate,
+  useReducedMotion,
   useScroll,
   useTransform,
   type MotionValue,
+  type Variants,
 } from "motion/react";
 
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { Dictionary, FeatureText } from "@/i18n/messages/types";
+import { cn } from "@/lib/utils";
+
+const headerStagger: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.15 } },
+};
+
+const fadeInLeft: Variants = {
+  hidden: { opacity: 0, x: -32 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.5, ease: "easeOut" } },
+};
+
+const fadeInRight: Variants = {
+  hidden: { opacity: 0, x: 32 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.5, ease: "easeOut" } },
+};
 
 /**
  * WHAT WILL YOU GET — sticky "stacking cards" scroll effect (à la clay.global's
@@ -23,8 +41,16 @@ import type { Dictionary, FeatureText } from "@/i18n/messages/types";
  * on the list + a per-card `useTransform`). Scale/opacity are applied to the
  * inner article, never the sticky wrapper, so they don't break `position:
  * sticky`. The last card is never covered, so it doesn't recede.
+ *
+ * The pinned header's heading/subtitle/intro interleave left/right/left the
+ * first time the section scrolls into view; each card also fades up into
+ * view the first time IT is scrolled to, layered on top of (not instead of)
+ * the scroll-linked recede effect above — the entrance lives on the sticky
+ * wrapper, the recede lives on the inner article, so they never fight over
+ * the same styles.
  */
 export function WhatYouGet({ content }: { content: Dictionary["whatYouGet"] }) {
+  const reduceMotion = useReducedMotion();
   const listRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: listRef,
@@ -50,7 +76,7 @@ export function WhatYouGet({ content }: { content: Dictionary["whatYouGet"] }) {
   }, []);
 
   return (
-    <section className="relative overflow-clip bg-neutral-1000 pb-[12vh]">
+    <section className="relative overflow-clip bg-neutral-1000 pb-16 sm:pb-24 wide:px-30! lg:px-20 md:px-15 px-5">
       {/* decorative glow */}
       <div
         aria-hidden
@@ -58,25 +84,39 @@ export function WhatYouGet({ content }: { content: Dictionary["whatYouGet"] }) {
       />
 
       {/* header — pinned at the top of the section for the whole scroll-through */}
-      <div
+      <motion.div
         ref={headerRef}
-        className="sticky top-0 z-20 w-full bg-neutral-1000 lg:px-20 md:px-15 px-5 pt-15 sm:pt-30 md:pb-10 pb-5"
+        className={cn(
+          "sticky top-0 z-20 w-full bg-neutral-1000 pt-16 sm:pt-24! md:pb-10! pb-5!",
+        )}
+        initial={reduceMotion ? undefined : "hidden"}
+        whileInView={reduceMotion ? undefined : "visible"}
+        viewport={{ once: true, amount: 0.4 }}
+        variants={reduceMotion ? undefined : headerStagger}
       >
-        <SectionHeading tone="dark" textClassName="max-w-[fit-content]">
-          {content.heading}
-        </SectionHeading>
+        <motion.div variants={reduceMotion ? undefined : fadeInLeft}>
+          <SectionHeading tone="dark" textClassName="max-w-[fit-content]">
+            {content.heading}
+          </SectionHeading>
+        </motion.div>
 
-        <p className="md:mt-10 mt-5 text-label-sm--line-height: md:text-label-lg--line-height tracking-wide text-white font-semibold">
+        <motion.p
+          variants={reduceMotion ? undefined : fadeInRight}
+          className="md:mt-10 mt-5 text-label-sm--line-height: md:text-label-lg--line-height tracking-wide text-white font-semibold"
+        >
           {content.subtitle}
-        </p>
+        </motion.p>
 
-        <p className="md:mt-4 mt-2 text-label-sm--line-height: md:text-label-lg--line-height tracking-wide text-neutral-400">
+        <motion.p
+          variants={reduceMotion ? undefined : fadeInLeft}
+          className="md:mt-4 mt-2 text-label-sm--line-height: md:text-label-lg--line-height tracking-wide text-neutral-400"
+        >
           {content.intro}
-        </p>
-      </div>
+        </motion.p>
+      </motion.div>
 
       {/* sticky stacking cards */}
-      <div ref={listRef} className="relative w-full lg:px-20 md:px-15 px-5">
+      <div ref={listRef} className={cn("relative w-full ")}>
         {content.features.map((feature, i) => (
           <StackCard
             key={feature.index}
@@ -85,6 +125,7 @@ export function WhatYouGet({ content }: { content: Dictionary["whatYouGet"] }) {
             total={content.features.length}
             progress={scrollYProgress}
             stickyTop={headerHeight + 24}
+            reduceMotion={reduceMotion}
           />
         ))}
       </div>
@@ -98,12 +139,14 @@ function StackCard({
   total,
   progress,
   stickyTop,
+  reduceMotion,
 }: {
   feature: FeatureText;
   index: number;
   total: number;
   progress: MotionValue<number>;
   stickyTop: number;
+  reduceMotion: boolean | null;
 }) {
   const start = index / total;
   const end = (index + 1) / total;
@@ -126,10 +169,17 @@ function StackCard({
   const filter = useMotionTemplate`brightness(${brightnessVal})`;
 
   return (
-    <div className="sticky pb-5" style={{ top: stickyTop }}>
+    <motion.div
+      className="sticky pb-5"
+      style={{ top: stickyTop }}
+      initial={reduceMotion ? undefined : { opacity: 0, y: 32 }}
+      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+    >
       <motion.article
         style={{ scale, filter, transformOrigin: "center top" }}
-        className="grid max-h-[50vh] overflow-hidden rounded-3xl border border-white/10 bg-neutral-900 shadow-2xl shadow-black/40 lg:grid-cols-2"
+        className="grid max-h-[50vh] overflow-hidden rounded-3xl border border-white/10 bg-neutral-900 shadow-2xl shadow-black/40 lg:max-h-[70vh] lg:grid-cols-2"
       >
         <div className="flex flex-col justify-between gap-10 p-5 md:p-10">
           <div className="flex flex-col gap-4">
@@ -140,7 +190,7 @@ function StackCard({
               {feature.description}
             </p>
           </div>
-          <span className="md:text-display-lg--line-height text-display-sm--line-height font-bold text-neutral-700">
+          <span className="text-display-sm font-bold text-neutral-700 md:text-display-lg">
             {feature.index}
           </span>
         </div>
@@ -155,6 +205,6 @@ function StackCard({
           <source src="/assets/videos/experience.mp4" type="video/mp4" />
         </video>
       </motion.article>
-    </div>
+    </motion.div>
   );
 }

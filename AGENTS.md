@@ -46,7 +46,8 @@ src/
 ├── config/                    site.ts (siteConfig — NOT wired into home yet); themes.ts (orphaned)
 ├── data/                      structural (non-translatable) data — home.ts (projectLayout/serviceState), portfolio.ts, projects.ts
 ├── i18n/                      internationalization — config.ts (locales), get-locale.ts, dictionaries.ts, messages/{types,en}.ts
-├── lib/                       framework-agnostic helpers — utils.ts → cn() (active); use-hydrated.ts (orphaned)
+├── lib/                       framework-agnostic helpers — utils.ts → cn() (active); section-styles.ts →
+│                              shared responsive section padding constants; use-hydrated.ts (orphaned)
 └── types/                     shared TS types, no JSX (index.ts)
 ```
 
@@ -96,6 +97,7 @@ When adding a feature or refactoring, reach for a design pattern only when it ma
 - **Central config object** — `src/config/site.ts`. Any copy or link reused across more than one component/page belongs in a config object like this, not hardcoded at each call site.
 - **Data-access module with a swappable implementation** — `src/data/projects.ts` (`getProjectBySlug`). New content types (posts, testimonials, etc.) should get their own `data/*.ts` module with plain functions the pages call, so the source (in-memory array now, CMS/DB later) can change without touching the pages.
 - **Token-driven styling over hardcoded values** — use the `--text-*` typography tokens and Tailwind's default color/spacing scale rather than one-off pixel values or hex codes, so a future design-token change (or theme, if reintroduced) doesn't require hunting through components.
+- **Shared className constants for repeated layout classes** — `src/lib/section-styles.ts` (`sectionPadding`). When the same responsive Tailwind class string (not just a color/size token) is duplicated verbatim across multiple section components — e.g. the wide/lg/md/mobile section padding step-up (120/80/60/20px, both axes via `p-*`) — pull it into an exported string constant and compose it with `cn()`, instead of copy-pasting the class string into each file. A section that needs one axis only (e.g. a footer with its own vertical rhythm) still composes `sectionPadding` with `cn()` alongside its own `py-*` override — check the merge order if both apply to the same axis.
 
 If a task doesn't fit one of these shapes, plain code is fine — don't force a pattern where none of the above applies.
 

@@ -1,48 +1,46 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type Variants,
+} from "motion/react";
 
 import { SectionHeading } from "@/components/ui/section-heading";
-import { MediaPlaceholder } from "@/components/ui/media-placeholder";
 import {
-  exclusiveFeatureVideos,
-  projectLayout,
-  type ProjectAspect,
+  projectMainVideo,
+  projectSubPositions,
+  projectSubVideos,
 } from "@/data/home";
 import type { Dictionary } from "@/i18n/messages/types";
+import {
+  descriptionLight,
+  sectionPadding,
+  subTitleLight,
+} from "@/lib/section-styles";
 import { cn } from "@/lib/utils";
-import { descriptionLight, sectionPadding } from "@/lib/section-styles";
 
-const ASPECT: Record<ProjectAspect, string> = {
-  tall: "aspect-4/5",
-  short: "aspect-4/3",
-  square: "aspect-square",
+const headerStagger: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.15 } },
 };
 
-interface ProjectCard {
-  title: string;
-  subtitle: string;
-  mediaClassName: string;
-  aspect: ProjectAspect;
-}
+const fadeInLeft: Variants = {
+  hidden: { opacity: 0, x: -32 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.5, ease: "easeOut" } },
+};
 
-/**
- * PROJECT section: heading + note, a grid of project cards, a wide
- * "Exclusive Fan Club App" feature, and an "Explore All Work" link. Each card
- * image is a MediaPlaceholder keeping the design's background color, with the
- * corner arrow button rendered as real UI on top.
- */
+const fadeInRight: Variants = {
+  hidden: { opacity: 0, x: 32 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.5, ease: "easeOut" } },
+};
+
 export function Projects({ content }: { content: Dictionary["projects"] }) {
-  // Zip each card's layout (structural) with its text (translatable) by index.
-  const cards: ProjectCard[] = projectLayout.map((layout, i) => ({
-    ...layout,
-    title: content.items[i]?.title ?? "",
-    subtitle: content.items[i]?.subtitle ?? "",
-  }));
-  const firstRow = cards.slice(0, 3);
-  const secondRow = cards.slice(3);
+  const reduceMotion = useReducedMotion();
 
   return (
     <section className={cn("w-full", sectionPadding)}>
@@ -53,123 +51,145 @@ export function Projects({ content }: { content: Dictionary["projects"] }) {
         </p>
       </div>
 
-      {/* Wide feature */}
-      <div className="mt-12">
-        <ExclusiveFeatureCarousel videos={exclusiveFeatureVideos} />
-        <h3 className="mt-6 text-title-lg font-bold text-neutral-900">
-          {content.feature.title}
-        </h3>
-        <p className="mt-1 text-body-regular-md text-neutral-500">
-          {content.feature.subtitle}
-        </p>
-      </div>
-
-      <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-        {firstRow.map((project, i) => (
-          <ProjectItem key={i} project={project} />
-        ))}
-      </div>
-
-      <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-        {secondRow.map((project, i) => (
-          <ProjectItem key={i} project={project} />
-        ))}
-      </div>
-
-      <div className="mt-16 flex justify-center">
-        <a
-          href="#"
-          className="inline-flex items-center gap-2 border-b border-neutral-900 pb-1 text-title-md font-bold text-neutral-900 transition-colors hover:text-cobalt hover:border-cobalt"
-        >
-          {content.exploreAll}
-          <ArrowUpRight className="size-5" />
-        </a>
-      </div>
-    </section>
-  );
-}
-
-/**
- * Video carousel for the wide "Exclusive Fan Club App" feature — a
- * `current/total` counter pinned top-center of the video, prev/next buttons
- * below it (not overlaid on the video). One video plays at a time;
- * switching swaps the `<video>`'s `src` (via `key`, forcing a clean reload)
- * rather than layering multiple videos.
- */
-function ExclusiveFeatureCarousel({ videos }: { videos: string[] }) {
-  const [index, setIndex] = useState(0);
-  const total = videos.length;
-
-  const goTo = (next: number) => setIndex((next + total) % total);
-
-  return (
-    <div className="flex items-center justify-center gap-4 md:gap-6">
-      <button
-        type="button"
-        aria-label="Next video"
-        onClick={() => goTo(index + 1)}
-        className="grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full border border-gray-400 text-gray-600 transition-colors duration-300 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+      <motion.div
+        className="grid pt-5 md:pt-10 lg:pt-20"
+        initial={reduceMotion ? undefined : "hidden"}
+        whileInView={reduceMotion ? undefined : "visible"}
+        viewport={{ once: true, amount: 0.3 }}
+        variants={reduceMotion ? undefined : headerStagger}
       >
-        <ChevronLeft className="size-5" />
-      </button>
-
-      <div className="relative aspect-video min-w-0 flex-1 overflow-hidden rounded-3xl bg-neutral-900">
-        <AnimatePresence initial={false}>
-          <motion.video
-            key={index}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="absolute inset-0 size-full object-cover"
+        <motion.div variants={reduceMotion ? undefined : fadeInLeft}>
+          <video
+            className="aspect-4/3 w-full max-h-180 rounded-xl bg-neutral-100 object-cover"
             autoPlay
             muted
             loop
             playsInline
             preload="metadata"
           >
-            <source src={videos[index]} type="video/mp4" />
-          </motion.video>
-        </AnimatePresence>
+            <source src={projectMainVideo} type="video/mp4" />
+          </video>
+        </motion.div>
 
-        <span className="absolute top-4 left-1/2 -translate-x-1/2 rounded-full bg-black/50 px-3 py-1 text-label-sm font-medium text-white">
-          {index + 1}/{total}
-        </span>
-      </div>
+        <motion.div variants={reduceMotion ? undefined : fadeInRight}>
+          <p className={`${subTitleLight} md:mt-8! mt-4!`}>
+            {content.feature.subtitle}
+          </p>
+          <p className={`${descriptionLight} md:mt-3! mt-1.5!`}>
+            {content.feature.intro}
+          </p>
+        </motion.div>
+      </motion.div>
 
-      <button
-        type="button"
-        aria-label="Next video"
-        onClick={() => goTo(index + 1)}
-        className="grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full border border-gray-400 text-gray-600 transition-colors duration-300 hover:border-[var(--accent)] hover:text-[var(--accent)]"
-      >
-        <ChevronRight className="size-5" />
-      </button>
-    </div>
+      <ProjectSubGallery
+        videos={projectSubVideos}
+        subtitle={content.subItem.subtitle}
+        intro={content.subItem.intro}
+      />
+    </section>
   );
 }
 
-function ProjectItem({ project }: { project: ProjectCard }) {
+/**
+ * Horizontal scroll-jack strip for the sub-gallery cards — same pinned
+ * sticky + scroll-driven `x` technique as `case-study.tsx`: the section pins
+ * for `maxTranslate` extra scroll distance, and the card track translates
+ * left by that same amount over the pin. The entrance fade-up lives on the
+ * same moving track as the scroll-linked `x`, safe to combine since they
+ * target different transform channels.
+ */
+function ProjectSubGallery({
+  videos,
+  subtitle,
+  intro,
+}: {
+  videos: string[];
+  subtitle: string;
+  intro: string;
+}) {
+  const reduceMotion = useReducedMotion();
+
+  const pinRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const movingRef = useRef<HTMLDivElement>(null);
+  const [maxTranslate, setMaxTranslate] = useState(0);
+
+  useEffect(() => {
+    const viewportEl = viewportRef.current;
+    const movingEl = movingRef.current;
+    if (!viewportEl || !movingEl) return;
+
+    const measure = () => {
+      setMaxTranslate(
+        Math.max(0, movingEl.scrollWidth - viewportEl.clientWidth),
+      );
+    };
+    measure();
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewportEl);
+    observer.observe(movingEl);
+    return () => observer.disconnect();
+  }, [videos.length]);
+
+  const { scrollYProgress } = useScroll({
+    target: pinRef,
+    offset: ["start start", "end end"],
+  });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 300,
+    damping: 40,
+    mass: 0.5,
+  });
+  const x = useTransform(smoothProgress, [0, 1], [0, -maxTranslate]);
+
   return (
-    <article className="flex min-w-0 flex-col">
-      <MediaPlaceholder
-        label="Project"
-        className={cn(
-          "rounded-3xl **:text-neutral-500/70",
-          ASPECT[project.aspect],
-          project.mediaClassName,
-        )}
+    <div
+      ref={pinRef}
+      className="relative"
+      style={{ height: `calc(100vh + ${maxTranslate}px)` }}
+    >
+      <div
+        ref={viewportRef}
+        className="sticky top-0 flex h-screen items-center overflow-hidden"
       >
-        <span className="absolute right-4 top-4 flex size-11 items-center justify-center rounded-full bg-white text-neutral-900 shadow-sm">
-          <ArrowUpRight className="size-5" />
-        </span>
-      </MediaPlaceholder>
-      <h3 className="mt-5 text-title-lg font-bold text-neutral-900">
-        {project.title}
-      </h3>
-      <p className="mt-1 text-body-regular-md text-neutral-500">
-        {project.subtitle}
-      </p>
-    </article>
+        <motion.div
+          ref={movingRef}
+          initial={reduceMotion ? undefined : { opacity: 0, y: 32 }}
+          whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          style={{ x, willChange: "transform" }}
+          className="flex gap-10"
+        >
+          {videos.map((src, i) => {
+            const [x, y, z] = projectSubPositions[i] ?? [0, 0, 0];
+
+            return (
+              <article
+                key={i}
+                className="w-[95vw] shrink-0 sm:w-120"
+                style={{ transform: `translate3d(${x}px, ${y}px, ${z}px)` }}
+              >
+                <video
+                  className="aspect-480/555 w-full rounded-2xl bg-neutral-100 object-cover"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                >
+                  <source src={src} type="video/mp4" />
+                </video>
+                <p className={`${subTitleLight} md:mt-8! mt-4`}>{subtitle}</p>
+                <p className={`${descriptionLight} md:mt-3! mt-1.5!`}>
+                  {intro}
+                </p>
+              </article>
+            );
+          })}
+        </motion.div>
+      </div>
+    </div>
   );
 }

@@ -14,11 +14,7 @@ import {
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { Dictionary, FeatureText } from "@/i18n/messages/types";
 import { cn } from "@/lib/utils";
-import {
-  descriptionDark,
-  subTitleDark,
-  subTitleLight,
-} from "@/lib/section-styles";
+import { descriptionDark, subTitleDark } from "@/lib/section-styles";
 
 const headerStagger: Variants = {
   hidden: {},

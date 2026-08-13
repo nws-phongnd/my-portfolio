@@ -1,37 +1,36 @@
 /**
  * Non-translatable structural data for the home page's "Project" section —
  * see `../home/index.ts` for how this fits with the other home sections'
- * data files. The rendered *text* lives in `dictionary.projects.items`; this
- * array is zipped with it BY INDEX at render, so keep their order/length in
- * sync.
+ * data files.
  */
 
-export type ProjectAspect = "tall" | "short" | "square";
+/** Video for the main feature block below the heading/intro row. */
+export const projectMainVideo = "/assets/videos/project-main-first.mp4";
 
-export interface ProjectLayout {
-  /** Tailwind bg utility for the media placeholder, echoing the design. */
-  mediaClassName: string;
-  /** Relative box height, so the grid keeps the design's varied rhythm. */
-  aspect: ProjectAspect;
-}
-
-/** Layout for each project card — aligned with `dictionary.projects.items`. */
-export const projectLayout: ProjectLayout[] = [
-  { mediaClassName: "bg-[#dcf94b]", aspect: "tall" },
-  {
-    mediaClassName: "bg-gradient-to-br from-neutral-100 via-sky/30 to-cobalt/20",
-    aspect: "short",
-  },
-  { mediaClassName: "bg-neutral-200", aspect: "square" },
-  { mediaClassName: "bg-neutral-100", aspect: "square" },
-  { mediaClassName: "bg-neutral-100", aspect: "square" },
-  { mediaClassName: "bg-neutral-100", aspect: "square" },
+/** Videos for the horizontal sub-gallery scroll strip. */
+export const projectSubVideos: string[] = [
+  "/assets/videos/project-sub-first-1.mp4",
+  "/assets/videos/project-sub-first-2.mp4",
+  "/assets/videos/project-sub-first-3.mp4",
+  "/assets/videos/project-sub-first-4.mp4",
+  "/assets/videos/project-sub-first-5.mp4",
+  "/assets/videos/project-sub-first-6.mp4",
+  "/assets/videos/project-sub-first-7.mp4",
+  "/assets/videos/project-sub-first-8.mp4",
 ];
 
-/** Videos for the wide "Exclusive Fan Club App" feature carousel. */
-export const exclusiveFeatureVideos: string[] = [
-  "/assets/videos/exclusive-1.mp4",
-  "/assets/videos/exclusive-2.mp4",
-  "/assets/videos/exclusive-3.mp4",
-  "/assets/videos/exclusive-4.mp4",
-];
+/**
+ * Manual translate3d([x, y, z] in px) per sub-gallery card, keyed by its
+ * index in `projectSubVideos`. Fill in by hand; any index left out falls
+ * back to [0, 0, 0] (no offset) at render.
+ */
+export const projectSubPositions: Record<number, [number, number, number]> = {
+  0: [0, 0, 0],
+  1: [0, 30, 0],
+  2: [0, 60, 0],
+  3: [0, 10, 0],
+  4: [0, 50, 0],
+  5: [0, 20, 0],
+  6: [0, 50, 0],
+  7: [0, 80, 0],
+};

@@ -52,7 +52,9 @@ export function CaseStudy({ content }: { content: Dictionary["caseStudy"] }) {
     if (!viewportEl || !movingEl) return;
 
     const measure = () => {
-      setMaxTranslate(Math.max(0, movingEl.scrollWidth - viewportEl.clientWidth));
+      setMaxTranslate(
+        Math.max(0, movingEl.scrollWidth - viewportEl.clientWidth),
+      );
     };
     measure();
 
@@ -117,9 +119,9 @@ export function CaseStudy({ content }: { content: Dictionary["caseStudy"] }) {
 
           <div className="flex gap-6">
             {content.items.map((study, i) => (
-              <article key={i} className="w-[95vw] shrink-0 sm:w-110">
+              <article key={i} className="w-[95vw] shrink-0 sm:w-110 lg:w-150">
                 <video
-                  className="mb-5 aspect-4/3 w-full rounded-2xl bg-neutral-800 object-cover"
+                  className="mb-5 aspect-600/480 w-full rounded-2xl bg-neutral-800 object-cover"
                   autoPlay
                   muted
                   loop

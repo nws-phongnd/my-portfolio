@@ -75,19 +75,14 @@ export const en: Dictionary = {
     heading: "Project",
     intro:
       "Have questions about our services? Please fill out the form and we'll get back to you as soo...",
-    exploreAll: "Explore All Work",
     feature: {
-      title: "Exclusive Fan Club App",
-      subtitle: "Have questions about our services?",
+      subtitle: "Exclusive Fan Club App",
+      intro: "Have questions about our services?",
     },
-    items: [
-      { title: "Dating App", subtitle: "Have questions about our services?" },
-      { title: "Dating App", subtitle: "Have questions about our services?" },
-      { title: "Dating App", subtitle: "Have questions about our services?" },
-      { title: "Dating App", subtitle: "Have questions about our services?" },
-      { title: "Dating App", subtitle: "Have questions about our services?" },
-      { title: "Dating App", subtitle: "Have questions about our services?" },
-    ],
+    subItem: {
+      subtitle: "Dating App",
+      intro: "Have questions about our services?",
+    },
   },
   whatYouGet: {
     heading: "What Will You Get",

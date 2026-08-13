@@ -17,11 +17,6 @@ export interface CaseStudyText {
   tags: string[];
 }
 
-export interface ProjectText {
-  title: string;
-  subtitle: string;
-}
-
 export interface FeatureText {
   index: string;
   title: string;
@@ -77,11 +72,16 @@ export interface Dictionary {
   projects: {
     heading: string;
     intro: string;
-    exploreAll: string;
-    /** The wide "Exclusive Fan Club App" feature block. */
-    feature: ProjectText;
-    /** Cards, index-aligned with `projectLayout` in data/home.ts. */
-    items: ProjectText[];
+    /** The video feature block below the heading/intro row. */
+    feature: {
+      subtitle: string;
+      intro: string;
+    };
+    /** Caption repeated under every card in the horizontal sub-gallery. */
+    subItem: {
+      subtitle: string;
+      intro: string;
+    };
   };
   whatYouGet: {
     heading: string;
